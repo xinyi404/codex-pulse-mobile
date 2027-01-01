@@ -1,6 +1,16 @@
 * {
   box-sizing: border-box;
 }
+.invite-code {
+  display: block;
+  width: min(100%, 370px);
+  margin: 14px auto;
+  border-radius: 12px;
+}
+#inviteFeedback {
+  color: var(--green);
+  text-align: center;
+}
 .emoji {
   display: inline-block;
   pointer-events: none;

@@ -91,6 +91,16 @@ async function load(route, v) {
     S = d.settings;
     render();
   } catch (e) {
+    if (e.revoked) {
+      D = null;
+      S = null;
+      rows = [];
+      groups = [];
+      events = [];
+      $("dialog").close();
+      $("nav").replaceChildren();
+      $("#stamp").textContent = "";
+    }
     tell(e.message);
     if (!D) {
       $("#content").textContent = e.message;
@@ -305,6 +315,71 @@ function enterView() {
     );
   });
 }
+function accessPanel() {
+  if (!local)
+    return `<p>Read-only · synced from Windows</p>${btn("forget", "Forget this device")}`;
+  if (!D.configured)
+    return D.relayStatus === "backend"
+      ? "Supabase is configured. Phone hosting is pending."
+      : "Sync is off. Requires a configured Supabase relay and HTTPS phone app.";
+  const users = D.viewers || [];
+  return `<div class="row"><span class="tag">${users.length} / 5</span>${btn("viewers", "Check access")}</div>
+ <p class="sub">Read-only access includes projects, usage, billing and alerts. Only invite people you trust.</p>
+ ${users
+   .map(
+     (
+       x,
+     ) => `<div class="item row"><div><b>${esc(x.label)}</b> <span class="tag ${x.failed ? "warn" : ""}">${x.failed ? "Sync failed" : x.state === "active" ? "Connected" : "Invitation pending"}</span>
+ <div class="sub">${x.state === "pending" ? tr("Expires") + " · " + time(x.expires) : x.lastSync ? tr("Last sync") + " · " + time(x.lastSync) : ""}</div></div>
+ ${btn("unlink", x.state === "pending" ? "Cancel invite" : "Revoke access", x.id)}</div>`,
+   )
+   .join("")}
+ ${users.length < 5 ? btn("pair", "＋ Invite viewer") : "<p>All five slots are in use. Revoke a viewer to make space.</p>"}
+ <p class="sub">Each invite works once and expires in 5 minutes. Revoking stops future access only.</p>`;
+}
+let inviteLink = "",
+  expiryTimer;
+$("dialog").addEventListener("close", () => {
+  clearTimeout(expiryTimer);
+  inviteLink = "";
+  $("article").replaceChildren();
+});
+async function inviteViewer() {
+  const label = prompt(tr("Name this person or device"))?.trim();
+  if (!label) return;
+  if (
+    label.length > 48 ||
+    D.viewers.some((x) => x.label.toLowerCase() === label.toLowerCase())
+  )
+    return tell(tr("Choose a unique name up to 48 characters."));
+  if (
+    !confirm(
+      label +
+        " · " +
+        tr(
+          "Share your full dashboard, including billing and project details, with this viewer?",
+        ),
+    )
+  )
+    return;
+  const { link, qr, expires } = await request("pair", { label });
+  inviteLink = link;
+  modal(`<h2>Private invitation</h2><p><b>${esc(label)}</b></p>
+ <p>Scan this code or send the link privately. The first person to accept gets access.</p>
+ <div class="row">${btn("copyInvite", "Copy invite link")}<span>${tr("Expires")} · ${time(expires)}</span></div>
+ <img class="invite-code" src="${qr}" alt="Pairing code"><p id="inviteFeedback" role="status"></p>`);
+  expiryTimer = setTimeout(
+    () => {
+      if (inviteLink) {
+        $("dialog").close();
+        load("viewers");
+      }
+    },
+    Math.max(0, expires - Date.now()),
+  );
+  await load();
+}
+
 function render(animate = false) {
   const nav = $("nav"),
     first = !nav.children.length;
@@ -395,14 +470,7 @@ function render(animate = false) {
       panel(
         esc(D.device),
         `<p>Last read · ${time(D.now)}</p>Unresolved local records · ${D.gaps}<p>Cloud projects without matching session records cannot be assigned.</p>`,
-      ) +
-      panel(
-        "Phone access",
-        local
-          ? `<p>${D.paired ? esc(D.sync || "Pairing") : D.configured ? "Supabase is configured. Pair a phone to start encrypted sync." : D.relayStatus === "backend" ? "Supabase is configured. Phone hosting is pending." : "Sync is off. Requires a configured Supabase relay and HTTPS phone app."}</p>${D.configured ? btn("pair", "Pair phone") : ""} ${D.paired ? btn("unlink", "Revoke phone") : ""}`
-          : "Read-only · synced from Windows " +
-              btn("forget", "Forget this device"),
-      ),
+      ) + panel("Viewer access", accessPanel()),
   };
   $("#content").innerHTML =
     (D.error ? '<p class="warn">' + esc(D.error) + "</p>" : "") +
@@ -521,28 +589,33 @@ document.addEventListener("click", async (e) => {
       case "test":
         await load("test");
         break;
-      case "pair": {
-        if (!D.configured)
-          return tell(
-            "Phone sync needs a relay. See PHONE.md in the app folder.",
+      case "pair":
+        await inviteViewer();
+        break;
+      case "copyInvite":
+        if (inviteLink) {
+          await navigator.clipboard.writeText(inviteLink);
+          $("#inviteFeedback").textContent = tr(
+            "Copied. Send this link privately.",
           );
-        if (D.paired && !confirm(tr("Replace the currently paired phone?")))
-          return;
-        let { qr } = await request("pair");
-        modal(
-          `<h2>Scan on your phone</h2><img src="${qr}" alt="Pairing code"><p>Scan within 5 minutes. Keep this code private.</p>`,
-        );
+        }
+        break;
+      case "viewers":
+        await load("viewers");
+        break;
+      case "unlink": {
+        const x = D.viewers.find((i) => i.id === val);
+        if (x && confirm(x.label + " · " + tr("Revoke this viewer's access?")))
+          await load("unlink", { id: val });
         break;
       }
-      case "unlink":
-        if (confirm(tr("Revoke future phone access?"))) await load("unlink");
-        break;
+
       case "push":
         await push();
         tell("Phone alerts enabled");
         break;
       case "forget":
-        localStorage.clear();
+        localStorage.removeItem("pulse");
         location.reload();
     }
   } catch (e) {
@@ -629,12 +702,27 @@ $("#theme").onclick = () =>
     ? "light"
     : "dark");
 load();
+if (!local) {
+  window.addEventListener("hashchange", () => {
+    if (location.hash.length > 1) location.reload();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && D) load();
+  });
+}
 setInterval(clock, 15000);
 setInterval(() => {
   if (
-    !$("dialog").open &&
-    !["Alerts", "Billing"].includes(page) &&
-    !document.querySelector("details[open]")
+    !local ||
+    (!$("dialog").open &&
+      !["Alerts", "Billing"].includes(page) &&
+      !document.querySelector("details[open]"))
   )
-    load();
+    load(
+      local &&
+        page === "Devices" &&
+        D?.viewers?.some((x) => x.state === "pending")
+        ? "viewers"
+        : undefined,
+    );
 }, 60000);

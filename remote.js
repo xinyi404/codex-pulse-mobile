@@ -12,7 +12,20 @@ async function rpc(c, op, token, payload = "") {
     body: JSON.stringify({ op, token, payload }),
     redirect: "error",
   });
-  if (!r.ok) throw Error("Access expired. Pair again from Devices.");
+  if (!r.ok) {
+    if (op === "read" && r.status === 400) {
+      localStorage.removeItem("pulse");
+      throw Object.assign(
+        new Error("Access revoked. Ask for another invitation."),
+        { revoked: true },
+      );
+    }
+    throw Error(
+      op === "claim"
+        ? "This invitation was used or expired."
+        : "Sync unavailable. Try again.",
+    );
+  }
   return r.json();
 }
 async function remote() {
@@ -21,11 +34,7 @@ async function remote() {
       new TextDecoder().decode(bytes(location.hash.slice(1))),
     );
     history.replaceState(null, "", location.pathname);
-    if (
-      !confirm(
-        "Connect this phone to the Codex Pulse desktop that displayed this code?",
-      )
-    )
+    if (!confirm("Accept this private Codex Pulse invitation on this device?"))
       throw Error("Pairing cancelled");
     c.read = Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
       v.toString(16).padStart(2, "0"),

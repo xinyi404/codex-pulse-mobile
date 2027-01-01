@@ -1,5 +1,34 @@
 // Preserve form values, event handlers and internal routing keys when changing language.
 const translations = {
+  "Viewer access": "查看权限",
+  "Check access": "检查权限",
+  "Read-only access includes projects, usage, billing and alerts. Only invite people you trust.":
+    "查看者可读取项目、用量、账单和提醒。请仅邀请你信任的人。",
+  Connected: "已连接",
+  "Invitation pending": "等待接受",
+  Expires: "过期时间",
+  "Last sync": "上次同步",
+  "Cancel invite": "取消邀请",
+  "Revoke access": "撤销权限",
+  "＋ Invite viewer": "＋ 邀请查看者",
+  "All five slots are in use. Revoke a viewer to make space.":
+    "5 个名额已用完。撤销一名查看者即可腾出名额。",
+  "Each invite works once and expires in 5 minutes. Revoking stops future access only.":
+    "邀请仅限使用一次，5 分钟内有效。撤销权限仅阻止后续访问。",
+  "Name this person or device": "输入姓名或设备名称",
+  "Choose a unique name up to 48 characters.":
+    "请使用不重复的名称，最多 48 个字符。",
+  "Share your full dashboard, including billing and project details, with this viewer?":
+    "确认向此人分享完整仪表盘，包括账单和项目详情？",
+  "Private invitation": "私人邀请",
+  "Copy invite link": "复制邀请链接",
+  "Scan this code or send the link privately. The first person to accept gets access.":
+    "扫码或私下发送链接。仅第一个接受邀请的人获得权限。",
+  "Copied. Send this link privately.": "已复制。请私下发送链接。",
+  "Revoke this viewer's access?": "撤销此人的查看权限？",
+  "Read-only · synced from Windows": "只读 · 从 Windows 同步",
+  "Access revoked. Ask for another invitation.": "权限已撤销，请申请新邀请。",
+  "This invitation was used or expired.": "邀请已使用或已过期。",
   "Supabase is configured. Pair a phone to start encrypted sync.":
     "Supabase 已配置。配对手机以开始加密同步。",
   "Supabase is configured. Phone hosting is pending.":
