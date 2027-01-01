@@ -890,3 +890,242 @@ aside:not(:empty) {
     gap: 8px;
   }
 }
+
+/* Desktop rhythm and shared alignment for paired panels */
+@media (min-width: 721px) {
+  body {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  header {
+    padding-block: 22px;
+  }
+  header strong {
+    gap: 14px;
+  }
+  main nav {
+    padding-block: 18px;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  main nav button {
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+  #content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-top: 24px;
+  }
+  #content > .row {
+    min-height: 44px;
+  }
+  .grid {
+    margin: 0;
+    gap: 22px;
+  }
+  .tools,
+  h1,
+  h2,
+  h3,
+  p,
+  .panel,
+  .renew-date {
+    margin: 0;
+  }
+  .tools {
+    gap: 12px;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1.2;
+  }
+  h2 {
+    font-size: 20px;
+    line-height: 1.35;
+    letter-spacing: -0.35px;
+  }
+  h3 {
+    font-size: 13px;
+    letter-spacing: 1.2px;
+  }
+  small,
+  label,
+  footer,
+  .sub,
+  #stamp {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .panel,
+  dialog {
+    padding: clamp(22px, 2vw, 30px);
+  }
+  .panel,
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+    min-width: 0;
+  }
+  .panel > *,
+  .row > * {
+    min-width: 0;
+  }
+  .panel > button,
+  article > button {
+    align-self: flex-start;
+  }
+  .panel > .metric {
+    line-height: 1.16;
+    margin: 0;
+  }
+  .panel:has([data-end]) {
+    gap: 17px;
+  }
+  .panel:has([data-end]) > .row:last-child {
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    font-size: 15px;
+  }
+  .panel:has([data-end]) > .row:nth-child(2) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  [data-end] {
+    text-align: right;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+  }
+  .meter {
+    margin: 0;
+    height: 10px;
+  }
+  .item {
+    padding: 16px 0 0;
+  }
+  .item > .row:has([data-act="project"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    margin-bottom: 12px;
+  }
+  .item > .row > span:has([data-act="project"]) {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .item.row > div {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .chart {
+    margin: 6px 0 0;
+  }
+  .chart + .sub {
+    margin-top: -8px;
+  }
+  .grid .panel > small:last-child {
+    margin-top: auto;
+  }
+  form,
+  #schedule,
+  #payment,
+  .recurring,
+  .once {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 18px;
+    margin: 0;
+  }
+  #schedule > label,
+  form > p {
+    flex-basis: 100%;
+  }
+  form > p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  label,
+  #schedule button {
+    margin: 0;
+  }
+  label {
+    gap: 7px;
+  }
+  label span {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  input[type="checkbox"] {
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green);
+  }
+  input:not([type="checkbox"]),
+  select,
+  button:not(.chart button, .heat button) {
+    min-height: 42px;
+  }
+  dialog {
+    width: min(92%, 680px);
+  }
+  article {
+    padding-top: 20px;
+  }
+  details {
+    padding: 16px 0;
+  }
+  details[open] > summary,
+  details p {
+    margin-bottom: 14px;
+  }
+  details small {
+    display: block;
+    margin: 12px 0;
+  }
+  footer {
+    padding: 6px 0 20px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1120px) {
+  main nav {
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .grid,
+  #content {
+    gap: 18px;
+  }
+  .panel {
+    padding: 20px;
+  }
+  .metric {
+    font-size: 36px;
+  }
+  .panel:has([data-end]) > .row:first-child {
+    min-height: 46px;
+  }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  .panel:has([data-end]) > .row:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
